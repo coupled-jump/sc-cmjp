@@ -1,0 +1,22 @@
+# Tested with Python 3.10 and CUDA 12.1. Install the matching PyTorch wheel first, e.g.
+#   pip install torch==2.3.1 --index-url https://download.pytorch.org/whl/cu121
+torch==2.3.1
+transformers==4.46.2        # transformers>=5 changes weight tying and breaks LLaDA loading
+diffusers==0.34.0
+accelerate>=0.33
+huggingface_hub>=0.34,<1.0  # provides the `hf` CLI
+numpy<2
+pillow
+safetensors
+sentencepiece
+tqdm
+
+# training
+fairscale
+h5py
+pyyaml
+tensorboard
+
+# evaluation (Gemini judges, text metrics) and puzzle-data generation — optional
+google-genai
+maze-dataset

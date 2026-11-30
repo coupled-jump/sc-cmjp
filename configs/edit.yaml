@@ -1,0 +1,4 @@
+# Training data for --task edit (written by scripts/data/prepare.sh edit).
+# Several corpora can be mixed by listing more entries.
+META:
+  - path: data/pretokenized/edit/all_records.json

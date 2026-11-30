@@ -1,0 +1,20 @@
+CO₂Jump / SC-CMJP
+Copyright 2026 The CO₂Jump Authors.
+
+This project builds on the following open-source work:
+
+- Lumina-DiMOO (Apache-2.0) — https://github.com/Alpha-VLLM/Lumina-DiMOO
+  co2jump/model/ (LLaDA backbone + multimodal head) and xllmx/ (FSDP fine-tuning
+  framework) are adapted from Lumina-DiMOO / Lumina-mGPT. The released model is
+  fine-tuned from the Lumina-DiMOO weights, and the VQ-VAE is loaded from
+  Alpha-VLLM/Lumina-DiMOO.
+- LLaDA (MIT) — https://github.com/ML-GSAI/LLaDA
+- ImgEdit (Apache-2.0) — https://github.com/PKU-YuanGroup/ImgEdit
+  scripts/eval/assets/imgedit_judge_prompts.json and the ImgEdit-Bench scoring
+  protocol; ImgEdit images are part of JEdit-1M.
+- OmniEdit (MIT) — https://huggingface.co/datasets/TIGER-Lab/OmniEdit-Filtered-1.2M
+  images are part of JEdit-1M.
+- maze-dataset (LGPL-3.0) — https://github.com/understanding-search/maze-dataset
+  used as a library (not vendored) by scripts/data/make_jmaze.py.
+- MDLM / ReMDM — https://github.com/kuleshov-group/remdm
+  generative-perplexity and entropy protocol in scripts/eval/judge_text.py.

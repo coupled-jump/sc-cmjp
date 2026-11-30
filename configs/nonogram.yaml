@@ -1,0 +1,4 @@
+# Training data for --task nonogram (written by scripts/data/prepare.sh nonogram).
+# Several corpora can be mixed by listing more entries.
+META:
+  - path: data/pretokenized/nonogram/all_records.json

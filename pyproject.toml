@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "co2jump"
+version = "1.0.0"
+description = "CO₂Jump: concurrent image understanding and generation with Self-Correcting Coupled Markov Jump Processes (NeurIPS 2026)"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [{ name = "Minh-Quan Le" }, { name = "Di Qiu" }]
+keywords = ["masked diffusion", "multimodal", "image editing", "unified models", "diffusion sampler"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: Apache Software License",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "torch>=2.3",
+    "transformers>=4.46,<5",
+    "diffusers>=0.34",
+    "accelerate>=0.33",
+    "huggingface_hub>=0.34,<1.0",
+    "numpy",
+    "pillow",
+    "safetensors",
+    "sentencepiece",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+train = ["fairscale", "h5py", "pyyaml", "tensorboard"]
+eval = ["google-genai", "maze-dataset"]
+dev = ["pytest"]
+
+[project.urls]
+Homepage = "https://coupled-jump.github.io"
+Paper = "https://arxiv.org/abs/2607.13188"
+Code = "https://github.com/coupled-jump/sc-cmjp"
+
+[tool.setuptools.packages.find]
+include = ["co2jump*", "xllmx*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

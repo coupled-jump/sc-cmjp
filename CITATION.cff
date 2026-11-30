@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "Concurrent Image Understanding and Generation: Self-Correcting Coupled Markov Jump Processes"
+repository-code: "https://github.com/coupled-jump/sc-cmjp"
+url: "https://coupled-jump.github.io"
+license: Apache-2.0
+authors:
+  - {given-names: Minh-Quan, family-names: Le}
+  - {given-names: Armand, family-names: Comas}
+  - {given-names: Alexandros, family-names: Lattas}
+  - {given-names: Stylianos, family-names: Moschoglou}
+  - {given-names: Pedro, family-names: Vélez}
+  - {given-names: Amit, family-names: Raj}
+  - {given-names: Aaron, family-names: Germuth}
+  - {given-names: Thabo, family-names: Beeler}
+  - {given-names: Dimitris, family-names: Samaras}
+  - {given-names: Di, family-names: Qiu}
+preferred-citation:
+  type: conference-paper
+  title: "Concurrent Image Understanding and Generation: Self-Correcting Coupled Markov Jump Processes"
+  collection-title: "Advances in Neural Information Processing Systems (NeurIPS)"
+  year: 2026
+  url: "https://arxiv.org/abs/2607.13188"
+  authors:
+    - {given-names: Minh-Quan, family-names: Le}
+    - {given-names: Armand, family-names: Comas}
+    - {given-names: Alexandros, family-names: Lattas}
+    - {given-names: Stylianos, family-names: Moschoglou}
+    - {given-names: Pedro, family-names: Vélez}
+    - {given-names: Amit, family-names: Raj}
+    - {given-names: Aaron, family-names: Germuth}
+    - {given-names: Thabo, family-names: Beeler}
+    - {given-names: Dimitris, family-names: Samaras}
+    - {given-names: Di, family-names: Qiu}

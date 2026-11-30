@@ -1,0 +1,4 @@
+# Training data for --task maze (written by scripts/data/prepare.sh maze).
+# Several corpora can be mixed by listing more entries.
+META:
+  - path: data/pretokenized/maze/all_records.json
