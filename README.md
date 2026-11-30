@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>CO₂Jump: Concurrent Image Understanding and Generation</h1>
+<h1>Concurrent Image Understanding and Generation</h1>
 <h3>with Self-Correcting Coupled Markov Jump Processes (SC-CMJP)</h3>
 
 <p>
@@ -19,10 +19,10 @@
 
 <img src="assets/teaser.gif" width="100%" alt="CO2Jump teaser: text and image are generated together">
 
-<p><b>Text and image, written together.</b> In one denoising trajectory, CO₂Jump writes the reasoning, a grounded scene graph and the edited image.<br>
-<img src="https://img.shields.io/badge/masked-c9cfd8?style=flat-square" alt="masked"> tokens fill in as
-<img src="https://img.shields.io/badge/revealed-11a585?style=flat-square" alt="revealed"> or get
-<img src="https://img.shields.io/badge/remasked-c2185b?style=flat-square" alt="remasked"> (self-correction). The last frame draws the boxes from the model's own text.</p>
+<p><b>Text and image, written together:</b> reasoning, scene graph and edited image in one trajectory.<br>
+<img src="https://img.shields.io/badge/masked-c9cfd8?style=flat-square" alt="masked"> →
+<img src="https://img.shields.io/badge/revealed-11a585?style=flat-square" alt="revealed"> or
+<img src="https://img.shields.io/badge/remasked-c2185b?style=flat-square" alt="remasked"> by self-correction. The last frame shows the model's own boxes.</p>
 
 </div>
 
