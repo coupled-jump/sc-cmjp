@@ -42,6 +42,9 @@ Code = "https://github.com/coupled-jump/sc-cmjp"
 [tool.setuptools.packages.find]
 include = ["co2jump*", "xllmx*"]
 
+[tool.setuptools.package-data]
+co2jump = ["fonts/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

@@ -45,7 +45,8 @@ def main():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--height", type=int, default=512)
     p.add_argument("--width", type=int, default=512)
-    p.add_argument("--save_gif", action="store_true", help="save the joint text|image denoising trajectory")
+    p.add_argument("--save_gif", action="store_true", help="save the joint denoising trajectory as GIF (+ MP4 if ffmpeg is installed)")
+    p.add_argument("--save_trajectory_data", action="store_true", help="also save raw per-step states (re-render with scripts/render_trajectory.py)")
     p.add_argument("--dtype", default="bfloat16", choices=["bfloat16", "float16", "float32"])
     # Sampler overrides (defaults come from the task preset; see co2jump/tasks.py)
     g = p.add_argument_group("sampler overrides")
@@ -75,9 +76,9 @@ def main():
     pipe = CO2JumpPipeline.from_pretrained(args.checkpoint, vqvae=args.vqvae, torch_dtype=getattr(torch, args.dtype))
     t0 = time.time()
     out = pipe(args.image, args.prompt, task=args.task, config=config, seed=args.seed,
-               height=args.height, width=args.width, record_trajectory=args.save_gif)
+               height=args.height, width=args.width, record_trajectory=args.save_gif or args.save_trajectory_data)
     name = args.name or os.path.splitext(os.path.basename(args.image))[0]
-    out.save(args.output_dir, name=name)
+    out.save(args.output_dir, name=name, save_trajectory_data=args.save_trajectory_data)
 
     print(f"\n✔ done in {time.time() - t0:.1f}s → {os.path.abspath(args.output_dir)}/{name}.*")
     print("\n── thinking " + "─" * 60 + f"\n{out.thinking.strip()}")

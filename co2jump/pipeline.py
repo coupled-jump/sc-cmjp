@@ -27,7 +27,7 @@ from .image_utils import (
 )
 from .sampler import CO2JumpConfig, co2jump_sample
 from .tasks import TASKS, build_joint_sequence
-from .viz import concat_horizontal, draw_boxes, parse_scene_graph, render_text_panel, save_gif
+from .viz import Trajectory, TrajectoryRenderer, concat_horizontal, draw_boxes, parse_scene_graph, save_gif, save_mp4
 
 DEFAULT_VQVAE = "Alpha-VLLM/Lumina-DiMOO"  # Apache-2.0; the released checkpoints also ship `vqvae/`
 
@@ -40,7 +40,8 @@ class CO2JumpResult:
     image: Image.Image  # generated image
     answer: str  # structured understanding / solution text
     thinking: str  # reasoning trace
-    frames: List[Image.Image] = field(default_factory=list, repr=False)  # trajectory (if recorded)
+    trajectory: Optional[Trajectory] = field(default=None, repr=False)  # per-step states (if recorded)
+    tokenizer: object = field(default=None, repr=False)
 
     @property
     def boxes(self):
@@ -52,7 +53,13 @@ class CO2JumpResult:
         b = self.boxes
         return concat_horizontal([draw_boxes(self.source, b["source"]), draw_boxes(self.image, b["target"])])
 
-    def save(self, out_dir: str, name: str = "sample", gif_fps: int = 12) -> None:
+    def render_trajectory(self, max_frames: int = 72):
+        """Poster-style frames (input | thinking + answer | output) and their durations in ms."""
+        if self.trajectory is None:
+            raise ValueError("Call the pipeline with record_trajectory=True.")
+        return TrajectoryRenderer(self.trajectory, self.source, self.tokenizer).frames(max_frames=max_frames)
+
+    def save(self, out_dir: str, name: str = "sample", save_trajectory_data: bool = False) -> None:
         os.makedirs(out_dir, exist_ok=True)
         self.image.save(os.path.join(out_dir, f"{name}.png"))
         concat_horizontal([self.source, self.image]).save(os.path.join(out_dir, f"{name}_concat.png"))
@@ -64,8 +71,13 @@ class CO2JumpResult:
                 f.write(f"<thinking>\n{self.thinking}\n</thinking>\n<answer>\n{self.answer}\n</answer>\n")
         if self.task == "edit" and (self.boxes["source"] or self.boxes["target"]):
             self.grounding_visualization().save(os.path.join(out_dir, f"{name}_grounding.png"))
-        if self.frames:
-            save_gif(self.frames, os.path.join(out_dir, f"{name}_trajectory.gif"), fps=gif_fps)
+        if self.trajectory is not None:
+            frames, durs = self.render_trajectory()
+            save_gif(frames, os.path.join(out_dir, f"{name}_trajectory.gif"), durs, width=1280)
+            save_mp4(frames, os.path.join(out_dir, f"{name}_trajectory.mp4"), durs)  # needs ffmpeg
+            if save_trajectory_data:  # raw states → re-render later with scripts/render_trajectory.py
+                self.trajectory.save(os.path.join(out_dir, f"{name}_trajectory"), self.source,
+                                     extra={"answer": self.answer, "thinking": self.thinking})
 
 
 class CO2JumpPipeline:
@@ -147,13 +159,19 @@ class CO2JumpPipeline:
         ids, layout = build_joint_sequence(cond, spec, num_tokens, grid_h, grid_w)
         as_tensor = lambda x: torch.tensor(x, device=self.device).unsqueeze(0)
 
-        frames: List[Image.Image] = []
+        traj = None
+        if record_trajectory:
+            traj = Trajectory(task=task, prompt=prompt, num_steps=config.num_steps,
+                              thinking_len=layout.thinking_end - layout.thinking_start,
+                              answer_offset=layout.text_start - layout.thinking_start,
+                              answer_len=layout.text_end - layout.text_start,
+                              correction_window=(config.correction_start, config.correction_end) if config.self_correction else (0.0, 0.0),
+                              grid=(grid_h, grid_w))
 
         def on_step(payload):
             vq = torch.tensor(payload["image_vq_tokens"], device=self.device).unsqueeze(0)
             img = decode_vq_to_image(vq, self.vqvae, height, width)
-            panel = render_text_panel(payload["text"], payload["step"], width=max(1024, width), height=height)
-            frames.append(concat_horizontal([panel, img]))
+            traj.append(payload["step"], payload["text_ids"], payload["image_masked"], img)
 
         out = co2jump_sample(
             self.model,
@@ -165,13 +183,14 @@ class CO2JumpPipeline:
             tokenizer=self.tokenizer,
             generator=torch.Generator(self.device).manual_seed(seed),
             step_callback=on_step if record_trajectory else None,
+            step_callback_wants_text=False,
             text_vocab_size=self.text_vocab_size,
             codebook_size=self.codebook_size,
             progress=progress,
         )
         vq = torch.tensor(out.image_tokens, dtype=torch.long, device=self.device).unsqueeze(0)
         generated = decode_vq_to_image(vq, self.vqvae, height, width)
-        return CO2JumpResult(task, prompt, source, generated, out.answer, out.thinking, frames)
+        return CO2JumpResult(task, prompt, source, generated, out.answer, out.thinking, traj, self.tokenizer)
 
 
 def config_to_json(config: CO2JumpConfig) -> str:

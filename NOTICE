@@ -18,3 +18,5 @@ This project builds on the following open-source work:
   used as a library (not vendored) by scripts/data/make_jmaze.py.
 - MDLM / ReMDM — https://github.com/kuleshov-group/remdm
   generative-perplexity and entropy protocol in scripts/eval/judge_text.py.
+- Lato (SIL Open Font License 1.1) and DejaVu Sans Mono (Bitstream Vera / DejaVu license):
+  subsets bundled in co2jump/fonts/ for trajectory rendering; licenses included there.

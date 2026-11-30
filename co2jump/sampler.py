@@ -69,7 +69,7 @@ SCHEDULES: Dict[str, Callable[[torch.Tensor], torch.Tensor]] = {
 class CO2JumpConfig:
     """Sampling hyper-parameters. Defaults reproduce the paper's image-editing setting."""
 
-    num_steps: int = 128
+    num_steps: int = 256
     schedule: str = "cosine"
 
     # Sampling
@@ -191,6 +191,7 @@ def co2jump_sample(
     tokenizer=None,
     generator: Optional[torch.Generator] = None,
     step_callback: Optional[Callable[[dict], None]] = None,
+    step_callback_wants_text: bool = True,
     text_vocab_size: int = TEXT_VOCAB_SIZE,
     codebook_size: int = CODEBOOK_SIZE,
     progress: bool = True,
@@ -203,7 +204,8 @@ def co2jump_sample(
         input_ids: ``[1, L]`` joint sequence; positions to generate hold ``MASK_TOKEN_ID``.
         layout: region boundaries (see :class:`JointLayout`).
         uncond_text_ids / uncond_image_ids: prefixes for classifier-free guidance.
-        step_callback: called with ``{"step", "text", "image_vq_tokens"}`` (for GIFs).
+        step_callback: called after every step with ``{"step", "num_steps", "text", "text_ids",
+            "image_vq_tokens", "image_masked"}`` (used to render trajectories).
     """
     config = config or CO2JumpConfig()
     if input_ids.shape[0] != 1:
@@ -260,9 +262,17 @@ def co2jump_sample(
     def emit(step):
         if step_callback is None:
             return
-        vq = ids[0, img_pos] - text_vocab_size
-        vq = torch.where(ids[0, img_pos] == MASK_TOKEN_ID, torch.full_like(vq, VIZ_MASK_CODE), vq.clamp(0, codebook_size - 1))
-        step_callback({"step": step, "text": decode_with_masks(tokenizer, ids[0, t0:t1]), "image_vq_tokens": vq.tolist()})
+        img_masked = ids[0, img_pos] == MASK_TOKEN_ID
+        codes = (ids[0, img_pos] - text_vocab_size).clamp(0, codebook_size - 1)
+        vq = torch.where(img_masked, torch.full_like(codes, VIZ_MASK_CODE), codes)
+        step_callback({
+            "step": step,
+            "num_steps": config.num_steps,
+            "text": decode_with_masks(tokenizer, ids[0, t0:t1]) if step_callback_wants_text else None,
+            "text_ids": ids[0, t0:t1].tolist(),  # raw ids of [thinking_start, text_end); MASK_TOKEN_ID = masked
+            "image_vq_tokens": vq.tolist(),  # masked positions hold VIZ_MASK_CODE (for decoding)
+            "image_masked": img_masked.tolist(),
+        })
 
     emit(0)
     image_samples = None

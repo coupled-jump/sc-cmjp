@@ -19,8 +19,10 @@
 
 <img src="assets/teaser.gif" width="100%" alt="CO2Jump teaser: text and image are generated together">
 
-<p><b>Text and image, written together.</b> In one denoising trajectory, CO₂Jump writes the reasoning, a grounded scene graph<br>
-(the boxes above come from the model's own text), and the edited image. Each modality steers and corrects the other.</p>
+<p><b>Text and image, written together.</b> In one denoising trajectory, CO₂Jump writes the reasoning, a grounded scene graph and the edited image.<br>
+<img src="https://img.shields.io/badge/masked-c9cfd8?style=flat-square" alt="masked"> tokens fill in as
+<img src="https://img.shields.io/badge/revealed-11a585?style=flat-square" alt="revealed"> or get
+<img src="https://img.shields.io/badge/remasked-c2185b?style=flat-square" alt="remasked"> (self-correction). The last frame draws the boxes from the model's own text.</p>
 
 </div>
 
@@ -80,7 +82,7 @@ The checkpoint ([`lmquan/SC-CMJP-Edit`](https://huggingface.co/lmquan/SC-CMJP-Ed
 | `hiker.txt` | the reasoning trace and the SOURCE / TARGET scene graphs (with boxes) |
 | `hiker_grounding.png` | the model's own boxes drawn on the source and the edited image |
 | `hiker_concat.png` | input and output side by side |
-| `hiker_trajectory.gif` | text and image denoising together, step by step (`--save_gif`) |
+| `hiker_trajectory.gif` / `.mp4` | the joint trajectory, as in the GIFs on this page (`--save_gif`; MP4 needs `ffmpeg`) |
 
 <details>
 <summary><b>Python API</b></summary>
@@ -110,7 +112,7 @@ Sampler settings can be overridden per call, e.g. `pipe(img, prompt, num_steps=6
 
 | Flag | Edit | Maze | Nonogram | Meaning |
 |---|:-:|:-:|:-:|---|
-| `--steps` | 128 | 256 | 256 | denoising steps (quality improves steadily with more steps) |
+| `--steps` | 256 | 256 | 256 | denoising steps. Quality keeps improving with more steps (edit at 128 / 256 / 512: ImgEdit 1.91 / 1.92 / 1.93, mAP 0.351 / 0.358 / 0.369; the results table uses 512) |
 | `--schedule` | cosine | cosine | cosine | masking schedule (`cosine`, `linear`, `sqrt`, `cosine_square`) |
 | `--cfg_image` / `--cfg_image_uncond` | 4 / 2 | 4 / 2 | 4 / 2 | classifier-free guidance on image tokens |
 | `--remasking_ratio_text` / `_image` | 0.01 / 0.01 | 0.002 / 0.01 | 0.01 / 0.01 | death-jump rate σ |
@@ -248,16 +250,33 @@ All samplers below run on the **same fine-tuned model**; only the sampler change
 
 ## 🖼️ Gallery
 
-<table>
-<tr>
-<td width="50%"><img src="assets/edit_deer.gif" width="100%"><br><sub><i>“Add a deer standing near the edge of the snow-covered forest on the right side of the image, close to the leaning tree.”</i></sub></td>
-<td width="50%"><img src="assets/edit_tundra.gif" width="100%"><br><sub><i>“Change the background in the image from a lush, green forest and grassland to a snowy tundra landscape.”</i></sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="assets/maze.gif" width="100%"><br><sub><b>Maze:</b> the path is written as (r,c) coordinates and drawn in blue in the same trajectory.</sub></td>
-<td width="50%"><img src="assets/nonogram.gif" width="100%"><br><sub><b>Nonogram:</b> the filled cells are listed in the text and painted on the grid together.</sub></td>
-</tr>
-</table>
+Every clip shows **input | reasoning + answer | output** generated in one trajectory, and edits end on the boxes that the model wrote. Edits use the released checkpoint, and puzzles use the paper's maze / nonogram checkpoints, all at 256 steps (`scripts/make_demos.py`).
+
+**Image editing + grounded understanding**
+
+<img src="assets/gallery/deer.gif" width="100%">
+<img src="assets/gallery/pumpkin.gif" width="100%">
+<img src="assets/gallery/blue_fur.gif" width="100%">
+<img src="assets/gallery/phone_box_remove.gif" width="100%">
+
+<details>
+<summary><b>More edits</b></summary>
+
+<img src="assets/gallery/beach_ball.gif" width="100%">
+<img src="assets/gallery/forest_spring.gif" width="100%">
+<img src="assets/gallery/boot_mug.gif" width="100%">
+<img src="assets/gallery/cactus.gif" width="100%">
+</details>
+
+**Maze**: the path is written as (r,c) steps and drawn in blue, in the same trajectory.
+
+<img src="assets/gallery/maze_000236.gif" width="100%">
+<img src="assets/gallery/maze_000322.gif" width="100%">
+
+**Nonogram**: the filled cells are listed row by row and painted on the grid, both satisfying every clue.
+
+<img src="assets/gallery/nono_000158.gif" width="100%">
+<img src="assets/gallery/nono_000137.gif" width="100%">
 
 More examples are on the [project page](https://coupled-jump.github.io).
 
@@ -269,10 +288,11 @@ co2jump/              # the method: pip-installable, inference only
 ├── pipeline.py       #   CO2JumpPipeline: image + prompt → image, answer, thinking, boxes, GIF
 ├── tasks.py          #   prompt formats + paper presets for edit / maze / nonogram
 ├── image_utils.py    #   VQ encode/decode, cropping
-├── viz.py            #   scene-graph parsing, box drawing, trajectory GIFs
+├── viz.py            #   scene-graph parsing, box drawing, trajectory GIF/MP4 rendering
 └── model/            #   LLaDA / Lumina-DiMOO backbone
 scripts/
 ├── infer.py          # single-sample CLI
+├── make_demos.py     # batch demos from a JSON spec (+ render_trajectory.py to re-render)
 ├── train/            # train.py (unified trainer) + train.sh (torchrun launcher)
 ├── data/             # download / pre-tokenize corpora, generate new puzzles
 └── eval/             # benchmark generation + Gemini / GPT-2 judges

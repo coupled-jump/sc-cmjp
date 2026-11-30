@@ -102,7 +102,7 @@ TASKS: Dict[str, TaskSpec] = {
         thinking_len=512,
         answer_len=512,
         build_prefix=build_edit_prefix,
-        sampler=CO2JumpConfig(num_steps=128, remasking_ratio_text=0.01, remasking_ratio_image=0.01,
+        sampler=CO2JumpConfig(num_steps=256, remasking_ratio_text=0.01, remasking_ratio_image=0.01,
                               correction_start=0.25, correction_end=0.75),
     ),
     "maze": TaskSpec(
